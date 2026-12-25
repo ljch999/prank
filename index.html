@@ -18,6 +18,23 @@ h1{font-size:22px;font-weight:600}
 .ad{position:absolute;padding:10px 16px;border-radius:10px;background:#ff3b30;color:#fff;font-size:15px;white-space:nowrap;animation:pop .18s}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 #crack{position:fixed;inset:0;background:radial-gradient(circle at 45% 30%,rgba(255,255,255,.9),transparent 12%),repeating-linear-gradient(37deg,transparent 0 34px,rgba(255,255,255,.65) 35px,transparent 36px),#000}
+#menu{display:flex;gap:10px;margin-top:4px}
+#menu button{padding:10px 14px;border-radius:12px;border:1px solid #3a3a3c;background:#1c1c1e;color:#fff;font-size:14px}
+#call{position:fixed;inset:0;background:linear-gradient(160deg,#1c1c1e,#000);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:70px 0 60px;z-index:99}
+#call .av{width:92px;height:92px;border-radius:50%;background:#3a3a3c;margin:0 auto 16px}
+#call .nm{font-size:28px;font-weight:600}
+#call .cs{font-size:14px;color:#98989f;margin-top:6px}
+#call .cb{display:flex;gap:70px}
+#call button{width:74px;height:74px;border-radius:50%;border:0;color:#fff;font-size:15px}
+#call .r{background:#ff3b30}#call .g{background:#34c759}
+#pay{position:fixed;inset:0;background:#07c160;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:99;text-align:center}
+#pay .tk{width:96px;height:96px;border-radius:50%;background:#fff;color:#07c160;font-size:58px;line-height:96px}
+#pay .amt{font-size:40px;font-weight:700}
+#fz{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:99;filter:grayscale(1) contrast(1.2)}
+#fz .sp{width:44px;height:44px;border:3px solid #444;border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+body.frozen{animation:fl 3.5s infinite}
+@keyframes fl{0%,96%{filter:none}97%{filter:brightness(2)}98%{filter:invert(1)}100%{filter:none}}
 </style>
 </head>
 <body>
@@ -25,6 +42,11 @@ h1{font-size:22px;font-weight:600}
   <h1 id="t">iOS 系统更新</h1>
   <div id="bar"><div id="fill"></div></div>
   <div id="sub">正在安装 26.4 安全更新，请勿关闭电源…</div>
+  <div id="menu">
+    <button data-m="call">假来电</button>
+    <button data-m="pay">微信到账</button>
+    <button data-m="fz">假死机</button>
+  </div>
   <button id="btn">点我开始更新</button>
 </div>
 <div id="ads" class="hide"></div>
@@ -33,19 +55,112 @@ h1{font-size:22px;font-weight:600}
 const stage=document.getElementById('stage'),t=document.getElementById('t'),fill=document.getElementById('fill'),
       sub=document.getElementById('sub'),btn=document.getElementById('btn'),ads=document.getElementById('ads'),crack=document.getElementById('crack');
 let ac,on=false;
-function audio(){if(ac)return ac;ac=new (window.AudioContext||window.webkitAudioContext)();return ac;}
-function loopSound(freq,dur){const c=audio(),o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=freq;o.connect(g);g.connect(c.destination);g.gain.value=.15;o.start();setTimeout(()=>{try{o.stop()}catch(e){}},dur)}
+function audio(){
+  if(ac)return ac;
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  return ac;
+}
+function loopSound(freq,dur){
+  const c=audio(),o=c.createOscillator(),g=c.createGain();
+  o.type='sawtooth';o.frequency.value=freq;o.connect(g);g.connect(c.destination);
+  g.gain.value=.15;o.start();
+  setTimeout(()=>{try{o.stop()}catch(e){}},dur);
+}
 function vib(p){if(navigator.vibrate)navigator.vibrate(p)}
-function buzzAll(){if(!on)return;vib([180,90,180]);setTimeout(buzzAll,900)}
-btn.onclick=()=>{on=true;btn.classList.add('hide');fill.style.width='99%';audio();buzzAll();loopSound(55,12000);
-  setTimeout(()=>{if(!on)return;t.textContent='更新失败';sub.textContent='系统组件损坏，点『重试』继续';btn.textContent='重试';btn.classList.remove('hide');btn.onclick=startAds;},9500);};
-function startAds(){stage.classList.add('hide');ads.classList.remove('hide');crack.classList.remove('hide');let n=0;
+function buzzAll(){
+  if(!on)return;
+  vib([180,90,180]);
+  setTimeout(buzzAll,900);
+}
+btn.textContent='点我开始更新';
+btn.onclick=()=>{
+  on=true;btn.classList.add('hide');fill.style.width='99%';sub.textContent='正在安装 26.4 安全更新，请勿关闭电源…';
+  audio();buzzAll();loopSound(55,12000);
+  setTimeout(()=>{
+    if(!on)return;
+    t.textContent='更新失败';
+    sub.textContent='系统组件损坏，点『重试』继续';
+    btn.textContent='重试';
+    btn.classList.remove('hide');
+    btn.onclick=startAds;
+  },9500);
+};
+function startAds(){
+  stage.classList.add('hide');
+  ads.classList.remove('hide');
+  crack.classList.remove('hide');
+  let n=0;
   const words=['恭喜您中奖了','系统检测到病毒','点我清理加速','你的手机已中毒','立即领取 200 元','内存不足 98%'];
-  setInterval(()=>{const d=document.createElement('div');d.className='ad';d.textContent=words[Math.floor(Math.random()*words.length)];d.style.left=(Math.random()*70)+'vw';d.style.top=(Math.random()*85)+'vh';d.style.background=['#ff3b30','#34c759','#ff9500','#5856d6','#ff2d55'][Math.floor(Math.random()*5)];d.onclick=()=>d.remove();ads.appendChild(d);if(++n%40===0)ads.innerHTML='';},220);
-  buzzAll();loopSound(70,60000);window.onbeforeunload=e=>'确定要离开更新界面吗？';}
+  const id=setInterval(()=>{
+    const d=document.createElement('div');
+    d.className='ad';d.textContent=words[Math.floor(Math.random()*words.length)];
+    d.style.left=(Math.random()*70)+'vw';d.style.top=(Math.random()*85)+'vh';
+    d.style.background=['#ff3b30','#34c759','#ff9500','#5856d6','#ff2d55'][Math.floor(Math.random()*5)];
+    d.onclick=()=>{d.remove()};
+    ads.appendChild(d);
+    if(++n>400)clearInterval(id);
+    if(n>40)ads.innerHTML=ads.innerHTML.replace(/<div class="ad"[^>]*>[\s\S]*?<\/div>/,'');
+  },220);
+  buzzAll();
+  loopSound(70,60000);
+  document.body.onclick=()=>{};
+  window.onbeforeunload=e=>{return '确定要离开更新界面吗？'};
+}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
-history.pushState(null,'','#system-update');window.onpopstate=()=>{history.pushState(null,'','#system-update')};
+history.pushState(null,'','#system-update');
+window.onpopstate=()=>{history.pushState(null,'','#system-update')};
+
+/* ===== 假来电 ===== */
+let callTimer=null,callBox=null;
+function fakeCall(){
+  if(callBox)callBox.remove();
+  callBox=document.createElement('div');callBox.id='call';
+  callBox.innerHTML='<div style="text-align:center"><div class="av"></div><div class="nm">10086</div><div class="cs">来电 · 河南移动</div></div>'
+    +'<div class="cb"><button class="r">拒绝</button><button class="g">接听</button></div>';
+  document.body.appendChild(callBox);
+  const ring=()=>{vib([900,300,900,300]);loopSound(880,180);setTimeout(()=>loopSound(660,180),200)};
+  ring();callTimer=setInterval(ring,1800);
+  callBox.querySelector('.r').onclick=()=>{
+    clearInterval(callTimer);
+    callBox.querySelector('.nm').textContent='你又挂我电话？';
+    callBox.querySelector('.cs').textContent='第 3 次来电';
+    setTimeout(()=>{if(callBox){ring();callTimer=setInterval(ring,1800)}},900);
+  };
+  callBox.querySelector('.g').onclick=()=>{
+    clearInterval(callTimer);
+    callBox.querySelector('.nm').textContent='通话中 00:01';
+    callBox.querySelector('.cs').textContent='喂？说话啊';
+    try{speechSynthesis.speak(new SpeechSynthesisUtterance('喂，喂，你说话啊，我这边信号不好啊'))}catch(e){}
+    vib([400,200,400]);
+  };
+}
+/* ===== 假微信到账 ===== */
+function fakePay(){
+  const d=document.createElement('div');d.id='pay';
+  d.innerHTML='<div class="tk">✓</div><div style="font-size:18px">微信支付</div><div class="amt">¥1,000,000.00</div><div style="font-size:14px;opacity:.85">已到账 · 点击关闭</div>';
+  document.body.appendChild(d);
+  try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('微信支付收款到账，一百万元'))}catch(e){}
+  vib([120,80,120]);
+  d.onclick=()=>d.remove();
+}
+/* ===== 假死机 ===== */
+function fakeFreeze(){
+  const d=document.createElement('div');d.id='fz';
+  d.innerHTML='<div class="sp"></div><div style="font-size:17px">系统无响应</div><div style="font-size:13px;opacity:.6">请长按 2 秒退出</div>';
+  document.body.appendChild(d);document.body.classList.add('frozen');
+  const kill=()=>{d.remove();document.body.classList.remove('frozen')};
+  let t0=0;
+  d.addEventListener('touchstart',()=>{t0=Date.now()});
+  d.addEventListener('touchend',()=>{if(Date.now()-t0>1800)kill()});
+  d.addEventListener('mousedown',()=>{t0=Date.now()});
+  d.addEventListener('mouseup',()=>{if(Date.now()-t0>1800)kill()});
+  setTimeout(()=>{if(document.body.contains(d))vib([500,150,500,150,800])},4000);
+}
+document.getElementById('menu').addEventListener('click',e=>{
+  const m=e.target.dataset.m;if(!m)return;
+  if(m==='call')fakeCall();else if(m==='pay')fakePay();else fakeFreeze();
+});
 </script>
 </body>
 </html>
